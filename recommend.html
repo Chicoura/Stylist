@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHICOURA – Recommendations</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Playfair Display', serif;
+      background: url('background.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding-top: 30px;
+    }
+
+    .logo { text-align: center; margin-bottom: 1rem; }
+    .logo img {
+      max-width: 200px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .tagline {
+      font-size: 1.3rem;
+      font-style: italic;
+      color: #f5f5f5;
+      margin-top: 0.5rem;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      max-width: 400px;
+      width: 90%;
+      margin-top: 20px;
+      background: rgba(0,0,0,0.5);
+      padding: 20px;
+      border-radius: 10px;
+    }
+    label { margin-top: 15px; font-size: 1.1rem; }
+    select, input[type="text"] {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 5px;
+      background: rgba(255,255,255,0.9);
+      color: #000;
+    }
+    button {
+      background: #000;
+      color: #fff;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      border-radius: 30px;
+      margin-top: 20px;
+      transition: background 0.3s ease;
+    }
+    button:hover { background: #333; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 30px;
+      width: 90%;
+      max-width: 1000px;
+    }
+    .gallery img {
+      width: 100%;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo">
+    <img src="bg-chicoura.jpg" alt="CHICOURA Logo">
+    <p class="tagline">*Warning: High risk of compliments*</p>
+  </div>
+
+  <form id="styleForm">
+    <label for="gender">Gender:</label>
+    <select id="gender">
+      <option value="">Any</option>
+      <option value="women">Women</option>
+      <option value="men">Men</option>
+    </select>
+
+    <label for="style">Style:</label>
+    <select id="style">
+      <option value="">Any</option>
+      <option value="casual">Casual</option>
+      <option value="formal">Formal</option>
+      <option value="street">Street</option>
+      <option value="ethnic">Ethnic</option>
+    </select>
+
+    <label for="colours">Preferred Colours:</label>
+    <input type="text" id="colours" placeholder="e.g. red, beige">
+
+    <label for="dressType">Dress Type:</label>
+    <select id="dressType">
+      <option value="">Any</option>
+      <option value="jeans">Jeans</option>
+      <option value="shirt">Shirt</option>
+      <option value="dress">Dress</option>
+      <option value="blazer">Blazer</option>
+      <option value="t-shirt">T-Shirt</option>
+    </select>
+
+    <!-- ✅ New Accessories Dropdown -->
+    <label for="accessory">Accessories:</label>
+    <select id="accessory">
+      <option value="">None</option>
+      <option value="bags">Bags</option>
+      <option value="shoes">Shoes</option>
+      <option value="jewelry">Jewelry</option>
+      <option value="sunglasses">Shades</option>
+    </select>
+
+    <button type="button" onclick="getRecommendations()">Get Recommendations</button>
+  </form>
+
+  <div class="gallery" id="results"></div>
+
+  <script>
+    const ACCESS_KEY = "mpvdBxZtz5PvdGBJV-EKJMPhCSE7S-3HWrjMXhuzeTI"; // replace with your key
+
+    async function getRecommendations() {
+      const container = document.getElementById("results");
+      container.innerHTML = "";
+
+      const gender  = document.getElementById("gender").value;
+      const style   = document.getElementById("style").value;
+      const colours = document.getElementById("colours").value;
+      const type    = document.getElementById("dressType").value;
+      const accessory = document.getElementById("accessory").value;
+
+      // Include accessory in the search if chosen
+      const queryParts = ["fashion", gender, style, colours, type, accessory]
+                         .filter(Boolean)
+                         .join(",");
+
+      try {
+        const res = await fetch(
+          `https://api.unsplash.com/photos/random?query=${encodeURIComponent(queryParts)}&count=9&client_id=${ACCESS_KEY}`
+        );
+        if (!res.ok) throw new Error("Unsplash request failed");
+        const photos = await res.json();
+
+        photos.forEach(photo => {
+          const img = document.createElement("img");
+          img.src = photo.urls.small;
+          img.alt = photo.alt_description || "fashion";
+          container.appendChild(img);
+        });
+      } catch (err) {
+        container.textContent = "Could not load images. Check your API key or internet connection.";
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
